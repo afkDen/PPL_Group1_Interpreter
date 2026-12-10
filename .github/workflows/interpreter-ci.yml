@@ -24,6 +24,13 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Ensure Clang compiler is available on Ubuntu
+        shell: bash
+        run: |
+          set -eu
+          command -v clang >/dev/null || (sudo apt-get update && sudo apt-get install -y clang)
+          echo "CC=clang" >> "$GITHUB_ENV"
+
       - name: Check environment
         shell: bash
         run: sh scripts/build.sh environment

@@ -150,7 +150,7 @@ try {
         if (-not (Test-Path -LiteralPath $parent)) { New-Item -ItemType Directory -Force -Path $parent | Out-Null }
         Copy-Item -LiteralPath (Join-Path $projectRoot $rel) -Destination $dest
     }
-    Copy-Item -LiteralPath (Join-Path $projectRoot 'examples/interpreter/*') -Destination $samplesDir -Recurse -Force
+    Copy-Item -Path (Join-Path $projectRoot 'examples/interpreter/*') -Destination $samplesDir -Recurse -Force
     Copy-Item -LiteralPath (Join-Path $projectRoot 'FINAL_DOCUMENT.md') -Destination (Join-Path $stage 'FINAL_DOCUMENT.md')
     Copy-Item -LiteralPath $sourceZipPath -Destination (Join-Path $stage 'source-original.zip')
 
@@ -175,9 +175,12 @@ Self-contained archive for `COSC 303: Programming Language Design` (BSCS 3-2, Gr
 "@
     [IO.File]::WriteAllText((Join-Path $stage 'README.md'), $bundleReadme, $utf8NoBom)
 
+    $stageMarker = '\_stage_win64\'
     $payloadFiles = @(Get-ChildItem -LiteralPath $stage -File -Recurse | Sort-Object FullName)
     $shaRows = @($payloadFiles | ForEach-Object {
-        $rel = $_.FullName.Substring($stage.Length + 1).Replace('\', '/')
+        $idx = $_.FullName.LastIndexOf($stageMarker)
+        if ($idx -lt 0) { throw "Unexpected stage path: $($_.FullName)" }
+        $rel = $_.FullName.Substring($idx + $stageMarker.Length).Replace('\', '/')
         $h = (Get-FileHash -Algorithm SHA256 -LiteralPath $_.FullName).Hash.ToLowerInvariant()
         "$h  $rel"
     } | Sort-Object)
@@ -187,7 +190,9 @@ Self-contained archive for `COSC 303: Programming Language Design` (BSCS 3-2, Gr
     $winArchive = [IO.Compression.ZipFile]::Open($winZipPath, [IO.Compression.ZipArchiveMode]::Create)
     try {
         foreach ($item in $allStage) {
-            $rel = $item.FullName.Substring($stage.Length + 1).Replace('\', '/')
+            $idx = $item.FullName.LastIndexOf($stageMarker)
+            if ($idx -lt 0) { throw "Unexpected stage path: $($item.FullName)" }
+            $rel = $item.FullName.Substring($idx + $stageMarker.Length).Replace('\', '/')
             [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($winArchive, $item.FullName, $rel, [IO.Compression.CompressionLevel]::Optimal) | Out-Null
         }
     } finally {
@@ -205,7 +210,8 @@ Self-contained archive for `COSC 303: Programming Language Design` (BSCS 3-2, Gr
         source_sha256 = $sourceSha
         file_count = $allStage.Count
         files = @($allStage | ForEach-Object {
-            $rel = $_.FullName.Substring($stage.Length + 1).Replace('\', '/')
+            $idx = $_.FullName.LastIndexOf($stageMarker)
+            $rel = $_.FullName.Substring($idx + $stageMarker.Length).Replace('\', '/')
             [ordered]@{
                 path = $rel
                 bytes = $_.Length
