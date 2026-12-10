@@ -1,0 +1,7 @@
+pub fn main() -> List[Text] {
+    input student_name: Text from stdin;
+    input section_code: Text from stdin;
+    let greeting = "Hello, " ++ student_name ++ " (" ++ section_code ++ ")";
+    output greeting to stdout;
+    [greeting]
+}

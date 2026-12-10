@@ -1,0 +1,21 @@
+pub enum Tier {
+    Standard,
+    Priority(Int)
+}
+
+pub record LineItem {
+    label: Text,
+    unit_price: Int,
+    qty: Int
+}
+
+pub fn line_subtotal(item: LineItem) -> Int {
+    item.unit_price * item.qty
+}
+
+pub fn tier_bonus(t: Tier) -> Int {
+    match t {
+        Tier::Standard => { 0 },
+        Tier::Priority(extra) => { extra }
+    }
+}

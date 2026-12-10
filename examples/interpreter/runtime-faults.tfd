@@ -1,0 +1,5 @@
+pub fn main() -> List[Text] {
+    output "before fault should not publish" to stdout;
+    let bad = 42 div 0;
+    [int_text(bad)]
+}

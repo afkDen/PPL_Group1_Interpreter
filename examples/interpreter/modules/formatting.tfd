@@ -1,0 +1,7 @@
+pub fn format_line(label: Text, amount: Int) -> Text {
+    label ++ ": " ++ int_text(amount)
+}
+
+pub fn summarize_total(prefix: Text, total: Int) -> Text {
+    prefix ++ "=" ++ int_text(total)
+}

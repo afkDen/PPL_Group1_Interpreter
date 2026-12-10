@@ -1,0 +1,40 @@
+import "modules/pricing.tfd" as pricing;
+import "modules/formatting.tfd" as fmt;
+
+machine OrderPipeline(bonus: Int) yields Int rejects Text {
+    state base: Int = 20;
+    state adjusted: Int = 20;
+
+    next base = base + bonus;
+    next adjusted = next.base * 2;
+
+    guard bonus >= 0 else "bonus must be non-negative";
+
+    emit next.base;
+    emit next.adjusted;
+}
+
+pub fn main() -> List[Text] {
+    input customer: Text from stdin;
+    let items = [
+        pricing::LineItem(label: "core", unit_price: 12, qty: 2),
+        pricing::LineItem(label: "trace", unit_price: 8, qty: 3)
+    ];
+    let subtotals = for item in items { pricing::line_subtotal(item) };
+    let bonus_pts = pricing::tier_bonus(pricing::Tier::Priority(5));
+    let order_sum = match at(subtotals, 0) {
+        Option::Some(first) => { first + bonus_pts },
+        Option::None => { 0 }
+    };
+    let decision = match step(OrderPipeline(), 4) {
+        Decision::Accept(m_after, emits) => {
+            fmt::summarize_total("adjusted", m_after.adjusted) ++ ":" ++ int_text(len(emits))
+        },
+        Decision::Reject(_, reason) => { reason }
+    };
+    let line = fmt::format_line(customer, order_sum);
+    output "=== Ternfold Interpreter ===" to stdout;
+    output line to stdout;
+    output decision to stdout;
+    [line, decision]
+}

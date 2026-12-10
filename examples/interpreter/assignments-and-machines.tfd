@@ -1,0 +1,30 @@
+machine Accumulator(delta: Int) yields Int rejects Text {
+    state prev: Int = 10;
+    state current: Int = 10;
+
+    next prev = current;
+    next current = next.prev + delta;
+
+    guard delta >= 0 else "negative delta rejected";
+
+    emit next.prev;
+    emit next.current;
+}
+
+pub fn main() -> List[Text] {
+    let first = step(Accumulator(), 5);
+    let log = match first {
+        Decision::Accept(m1, emits1) => {
+            let second = step(m1, 7);
+            match second {
+                Decision::Accept(m2, _emits2) => {
+                    "prev=" ++ int_text(m2.prev) ++ ",current=" ++ int_text(m2.current) ++
+                    ",emits1=" ++ int_text(len(emits1))
+                },
+                Decision::Reject(_, reason) => { reason }
+            }
+        },
+        Decision::Reject(_, reason) => { reason }
+    };
+    [log]
+}

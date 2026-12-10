@@ -1,0 +1,22 @@
+enum Signal {
+    Green,
+    Amber(Int),
+    Red
+}
+
+fn describe(sig: Signal) -> Text {
+    match sig {
+        Signal::Green => { "proceed" },
+        Signal::Amber(sec) => {
+            if sec <= 3 { "slow" } else { "caution" }
+        },
+        Signal::Red => { "halt" }
+    }
+}
+
+pub fn main() -> List[Text] {
+    let a = describe(Signal::Green);
+    let b = describe(Signal::Amber(2));
+    let c = describe(Signal::Red);
+    [a, b, c]
+}

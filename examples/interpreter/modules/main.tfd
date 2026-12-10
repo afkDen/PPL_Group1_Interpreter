@@ -1,0 +1,11 @@
+import "pricing.tfd" as pricing;
+import "formatting.tfd" as fmt;
+
+pub fn main() -> List[Text] {
+    let item = pricing::LineItem(label: "module-pack", unit_price: 25, qty: 3);
+    let sub = pricing::line_subtotal(item);
+    let total = sub + pricing::tier_bonus(pricing::Tier::Priority(10));
+    let summary = fmt::summarize_total("module_total", total);
+    output fmt::format_line(item.label, total) to stdout;
+    [summary]
+}

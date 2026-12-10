@@ -1,0 +1,25 @@
+record Point { x: Int, y: Int }
+
+enum Shape {
+    Origin,
+    Offset(Point)
+}
+
+fn manhattan(p: Point) -> Int {
+    let ax = if p.x < 0 { -p.x } else { p.x };
+    let ay = if p.y < 0 { -p.y } else { p.y };
+    ax + ay
+}
+
+fn fact(n: Int) -> Int {
+    if n <= 1 { 1 } else { n * fact(n - 1) }
+}
+
+pub fn main() -> List[Text] {
+    let shape = Shape::Offset(Point(x: -3, y: 4));
+    let dist = match shape {
+        Shape::Origin => { 0 },
+        Shape::Offset(pt) => { manhattan(pt) }
+    };
+    [int_text(dist), int_text(fact(5))]
+}
