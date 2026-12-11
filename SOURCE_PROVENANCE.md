@@ -18,6 +18,7 @@ All upstream repositories remain unmodified.
 - Added `examples/interpreter/*` covering Criteria 1-7 (`input-output`, `assignments-and-machines`, `conditions`, `loops`, `declarations`, multi-file `modules/`, `complete.tfd`, and `runtime-faults.tfd`).
 - Added `tests/test_interpreter_coursework.c` and updated `scripts/course_audit.c` and `tools/tfdev.c` (`interpreter-check` / `interpreter-sanitize`).
 - Added `FINAL_DOCUMENT.md`, `RUBRIC.md`, `VISUAL_TRAVERSALS.md`, `docs/interpreter/*`, USB-portable `Run-GUI.cmd` / `Run-Windows.cmd` / `Run-Mac.command`, and `.github/workflows/interpreter-ci.yml`.
+- Adapted `src/backend/native_build.c` (`!(exited && errno == EPERM)`) so macOS XNU `kill(-pid, SIGKILL)` on an already-exited zombie process group is treated consistently with `ESRCH`.
 
 ## SHA-256 verification anchors (selected core files)
 

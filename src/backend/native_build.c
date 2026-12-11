@@ -670,10 +670,11 @@ static TfNativeBuildStatus run_compiler(PathChar *const argv[], const PathChar *
     }
 
     /* Keep the group leader unreaped until after the signal, so its PID
-     * cannot be reused as another process group's ID. */
+     * cannot be reused as another process group's ID. On macOS XNU, signaling
+     * a zombie process group after the child has already exited can return EPERM. */
     if (!lost_child) {
         if (kill(-pid, SIGKILL) != 0) {
-            if (errno != ESRCH) {
+            if (errno != ESRCH && !(exited && errno == EPERM)) {
                 os_message(result, "stop compiler process group", compiler, errno);
                 status = TF_NATIVE_BUILD_HOST_ERROR;
                 exited = false;
