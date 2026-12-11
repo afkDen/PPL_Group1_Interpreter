@@ -24,6 +24,7 @@ typedef DWORD OsError;
 #define path_length wcslen
 #define PATH_SEPARATOR L'\\'
 #else
+#include <dirent.h>
 #include <fcntl.h>
 #include <signal.h>
 #include <sys/stat.h>
@@ -305,11 +306,46 @@ static bool publish(const PathChar *from, const PathChar *to, OsError *error) {
     return false;
 }
 
+static OsError remove_stage_tree(const PathChar *dir, unsigned depth) {
+    if (depth > 16u) return ELOOP;
+    DIR *dp = opendir(dir);
+    if (!dp) return errno == ENOENT ? 0 : errno;
+    OsError first = 0;
+    for (;;) {
+        errno = 0;
+        struct dirent *ent = readdir(dp);
+        if (!ent) {
+            if (errno && !first) first = errno;
+            break;
+        }
+        if (strcmp(ent->d_name, ".") == 0 || strcmp(ent->d_name, "..") == 0) continue;
+        PathChar *child = join(dir, ent->d_name);
+        if (!child) {
+            if (!first) first = ENOMEM;
+            continue;
+        }
+        struct stat st;
+        OsError err = 0;
+        if (lstat(child, &st) != 0) {
+            if (errno != ENOENT) err = errno;
+        } else if (S_ISDIR(st.st_mode)) {
+            err = remove_stage_tree(child, depth + 1u);
+        } else if (unlink(child) != 0 && errno != ENOENT) {
+            err = errno;
+        }
+        if (err && !first) first = err;
+        free(child);
+    }
+    if (closedir(dp) != 0 && !first) first = errno;
+    if (rmdir(dir) != 0 && errno != ENOENT && !first) first = errno;
+    return first;
+}
+
 static OsError discard_stage(const PathChar *dir, const PathChar *file) {
     OsError error = 0;
     if (file && unlink(file) != 0 && errno != ENOENT) error = errno;
-    if (rmdir(dir) != 0 && !error) error = errno;
-    return error;
+    OsError tree_err = remove_stage_tree(dir, 0u);
+    return error ? error : tree_err;
 }
 
 #endif
