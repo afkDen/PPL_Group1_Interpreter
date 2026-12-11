@@ -110,8 +110,8 @@ EOF
   find . -type f | LC_ALL=C sort | while IFS= read -r path; do
     digest=$(shasum -a 256 "$path" | cut -d ' ' -f 1)
     printf '%s  %s\n' "$digest" "${path#./}"
-  done > SHA256SUMS.tmp
-  mv SHA256SUMS.tmp SHA256SUMS
+  done > "$work_tmp/SHA256SUMS.tmp"
+  mv "$work_tmp/SHA256SUMS.tmp" "$out/SHA256SUMS"
 )
 
 echo "PASS: packaged macOS payload for $target at $out"
